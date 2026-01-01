@@ -1,0 +1,126 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+print("I COULDNT MAKE IT WORK BOOHOO")
+
+local LMG2L = {}
+
+LMG2L["ScreenGui_1"] = Instance.new("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"))
+LMG2L["ScreenGui_1"].ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+LMG2L["Frame_2"] = Instance.new("Frame", LMG2L["ScreenGui_1"])
+LMG2L["Frame_2"].BorderSizePixel = 0
+LMG2L["Frame_2"].BackgroundColor3 = Color3.fromRGB(100, 61, 61)
+LMG2L["Frame_2"].ClipsDescendants = true
+LMG2L["Frame_2"].Size = UDim2.new(0.23438, 0, 0.08408, 0)
+LMG2L["Frame_2"].Position = UDim2.new(0.12188, 0, 0.34835, 0)
+LMG2L["Frame_2"].BorderColor3 = Color3.fromRGB(100, 61, 61)
+
+Instance.new("UICorner", LMG2L["Frame_2"]).CornerRadius = UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", LMG2L["Frame_2"])
+stroke.Thickness = 0.7
+stroke.Color = Color3.fromRGB(169, 30, 30)
+
+Instance.new("UIDragDetector", LMG2L["Frame_2"])
+
+local function makeDot(name, color, pos)
+	local img = Instance.new("ImageLabel", LMG2L["Frame_2"])
+	img.BorderSizePixel = 0
+	img.BackgroundTransparency = 1
+	img.ImageTransparency = 0.7
+	img.ImageColor3 = color
+	img.Image = "rbxassetid://84750414601269"
+	img.Size = UDim2.new(0.43556, 0, 2.2619, 0)
+	img.Position = pos
+	img.Name = name
+end
+
+makeDot("UIDot1", Color3.fromRGB(85,53,53), UDim2.new(-0.04444,0,-0.61905,0))
+makeDot("UIDot2", Color3.fromRGB(87,54,54), UDim2.new(0.27556,0,-0.42857,0))
+makeDot("UIDot3", Color3.fromRGB(91,56,56), UDim2.new(0.60444,0,-0.21429,0))
+
+local logo = Instance.new("ImageLabel", LMG2L["Frame_2"])
+logo.BorderSizePixel = 0
+logo.BackgroundTransparency = 1
+logo.Image = "rbxassetid://90651739420352"
+logo.Size = UDim2.new(0.17333,0,0.92857,0)
+logo.Position = UDim2.new(0.82667,0,0.02381,0)
+logo.Name = "UILogo"
+
+LMG2L["ToggleButton_a"] = Instance.new("ImageButton", LMG2L["Frame_2"])
+LMG2L["ToggleButton_a"].BorderSizePixel = 0
+LMG2L["ToggleButton_a"].BackgroundColor3 = Color3.fromRGB(109, 21, 21)
+LMG2L["ToggleButton_a"].Size = UDim2.new(0.14222, 0, 0.7619, 0)
+LMG2L["ToggleButton_a"].Position = UDim2.new(0.02222, 0, 0.11905, 0)
+LMG2L["ToggleButton_a"].Name = "ToggleButton"
+
+Instance.new("UICorner", LMG2L["ToggleButton_a"])
+Instance.new("UIStroke", LMG2L["ToggleButton_a"]).Color = Color3.fromRGB(106, 38, 38)
+
+local status = Instance.new("TextLabel", LMG2L["Frame_2"])
+status.BorderSizePixel = 0
+status.TextSize = 17
+status.BackgroundTransparency = 1
+status.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+status.Size = UDim2.new(0.50667,0,0.47619,0)
+status.Position = UDim2.new(0.26667,0,0.2381,0)
+status.Text = "Press this button to lag the server"
+
+local sub = Instance.new("TextLabel", status)
+sub.BorderSizePixel = 0
+sub.TextSize = 14
+sub.TextTransparency = 0.4
+sub.BackgroundTransparency = 1
+sub.FontFace = status.FontFace
+sub.Size = UDim2.new(1,0,1,0)
+sub.Position = UDim2.new(-0.01754,0,0.35,0)
+sub.Text = "Press - to close this UI"
+
+Instance.new("UIAspectRatioConstraint", LMG2L["Frame_2"]).AspectRatio = 5.35714
+
+local enabled = false
+local interval = 0.001
+local originalColor = LMG2L["ToggleButton_a"].BackgroundColor3
+local loopTask
+
+local function uselessLocalAction()
+	local x = Instance.new("IntValue")
+	x.Value = math.random()
+	x:Destroy()
+end
+
+local function stopLoop()
+	enabled = false
+	if loopTask then
+		task.cancel(loopTask)
+		loopTask = nil
+	end
+	LMG2L["ToggleButton_a"].BackgroundColor3 = originalColor
+end
+
+local function startLoop()
+	loopTask = task.spawn(function()
+		while enabled do
+			uselessLocalAction()
+			task.wait(interval)
+		end
+	end)
+end
+
+LMG2L["ToggleButton_a"].MouseButton1Click:Connect(function()
+	enabled = not enabled
+	if enabled then
+		LMG2L["ToggleButton_a"].BackgroundColor3 = Color3.fromRGB(40,170,40)
+		startLoop()
+	else
+		stopLoop()
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == Enum.KeyCode.Minus then
+		stopLoop()
+		LMG2L["ScreenGui_1"]:Destroy()
+	end
+end)
